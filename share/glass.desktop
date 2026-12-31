@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Glass
+Comment=Mirror this screen to devices on your network
+Comment[da]=Spejl denne skærm til enheder på dit netværk
+Exec=glass
+Icon=glass
+Terminal=false
+Categories=Network;Utility;
+StartupWMClass=glass

@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Glass</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #111; color: #eee; font: 16px system-ui, sans-serif; }
+  body { display: flex; align-items: center; justify-content: center; }
+  form { display: flex; flex-direction: column; gap: 14px; padding: 24px; text-align: center; }
+  input, button { font-size: 28px; padding: 10px; text-align: center; }
+  input { letter-spacing: .3em; width: 8em; align-self: center; }
+  img { width: 100%; height: 100%; object-fit: contain; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<form id="form" hidden>
+  <div>{{enter}}</div>
+  <input id="pin" inputmode="numeric" maxlength="6" autocomplete="off">
+  <button>{{connect}}</button>
+  <div id="note"></div>
+</form>
+<img id="screen" alt="" title="{{full}}" hidden>
+<template id="words"><span id="wrong">{{wrong}}</span><span id="wait">{{wait}}</span><span id="lost">{{lost}}</span></template>
+<script>
+const $ = id => document.getElementById(id);
+const word = id => $('words').content.getElementById(id).textContent;
+let watching = false;
+function watch() {
+  watching = true;
+  $('form').hidden = true;
+  $('screen').hidden = false;
+  $('screen').src = '/stream?' + Date.now();
+}
+function ask(note) {
+  watching = false;
+  $('screen').removeAttribute('src');
+  $('screen').hidden = true;
+  $('form').hidden = false;
+  $('note').textContent = note || '';
+}
+$('form').onsubmit = async event => {
+  event.preventDefault();
+  try {
+    const reply = await fetch('/pair', { method: 'POST', body: 'pin=' + $('pin').value.trim() });
+    $('pin').value = '';
+    if (reply.ok) watch(); else ask(word(reply.status === 429 ? 'wait' : 'wrong'));
+  } catch (error) { ask(word('lost')); }
+};
+$('screen').onclick = () => document.fullscreenElement ? document.exitFullscreen() : $('screen').requestFullscreen?.();
+$('screen').onerror = () => { if (watching) ask(word('lost')); };
+// A stream that ends doesn't always tell the image, so ask.
+setInterval(async () => {
+  if (!watching) return;
+  try { if ((await fetch('/status')).status !== 204) ask(word('lost')); }
+  catch (error) { ask(word('lost')); }
+}, 3000);
+fetch('/status').then(reply => reply.status === 204 ? watch() : ask());
+</script>
+</body>
+</html>
