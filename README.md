@@ -1,5 +1,7 @@
 # Glass
 
+**G.L.A.S.S.**: *Gives Laptops A Second Screen*. Phones are welcome too.
+
 Mirror your Omarchy screen to a phone or laptop on the same network, or use that device as a second monitor. The other device only needs a web browser.
 
 ![Glass waiting for a device, showing a QR code, address and PIN](docs/window.png)
